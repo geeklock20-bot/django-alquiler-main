@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Estadísticas - Alquiler de Películas{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <h2>Estadísticas y consultas avanzadas</h2>
+        <p class="help">Las siguientes métricas usan `annotate`, `values().annotate`, `Avg`, `Sum`, `Count`, `select_related` y `prefetch_related` para optimizar consultas.</p>
+
+        <section class="card">
+            <h3>Top 10 películas más alquiladas</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Película</th>
+                        <th>Categoría</th>
+                        <th>Alquileres</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pelicula in top_10_peliculas %}
+                        <tr>
+                            <td>{{ pelicula.titulo }}</td>
+                            <td>{{ pelicula.categoria.nombre }}</td>
+                            <td>{{ pelicula.total_alquileres }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="3" class="help">No se encontraron datos.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        <section class="card">
+            <h3>Ingreso total por categoría</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Categoría</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in ingresos_por_categoria %}
+                        <tr>
+                            <td>{{ row.pelicula__categoria__nombre }}</td>
+                            <td>{{ row.total_ingresos|default:0|floatformat:2 }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="2" class="help">No se encontraron datos.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        <section class="card">
+            <h3>Clientes sin alquileres</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Cliente</th>
+                        <th>Email</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cliente in clientes_sin_alquileres %}
+                        <tr>
+                            <td>{{ cliente.nombre }}</td>
+                            <td>{{ cliente.email }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="2" class="help">No hay clientes sin alquileres.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        <section class="card">
+            <h3>Ticket promedio de alquileres pagados</h3>
+            <p>{{ ticket_promedio|floatformat:2 }}</p>
+        </section>
+
+        <section class="card">
+            <h3>Alquileres vencidos</h3>
+            <p>Pendientes con fecha de devolución pasada.</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Cliente</th>
+                        <th>Película</th>
+                        <th>Fecha de devolución</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for alquiler in alquileres_vencidos %}
+                        <tr>
+                            <td>{{ alquiler.cliente.nombre }}</td>
+                            <td>{{ alquiler.pelicula.titulo }}</td>
+                            <td>{{ alquiler.fecha_devolucion }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="3" class="help">No hay alquileres vencidos.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        <section class="card">
+            <h3>Ranking mensual de clientes por gasto total</h3>
+            <p>Mes: {{ filtros_fechas.month }}/{{ filtros_fechas.year }}</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Cliente</th>
+                        <th>Total gastado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in cliente_rank_mes %}
+                        <tr>
+                            <td>{{ row.cliente__nombre }}</td>
+                            <td>{{ row.total_gasto|default:0|floatformat:2 }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="2" class="help">No hay datos para este mes.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        <section class="card">
+            <h3>Ventas diarias en rango de fechas</h3>
+            <p>Desde {{ filtros_fechas.desde }} hasta {{ filtros_fechas.hasta }}</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Total</th>
+                        <th>Cantidad</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in ventas_diarias %}
+                        <tr>
+                            <td>{{ row.fecha_alquiler }}</td>
+                            <td>{{ row.total|default:0|floatformat:2 }}</td>
+                            <td>{{ row.cantidad }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="3" class="help">No hay ventas en el rango seleccionado.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        <section class="card">
+            <h3>Optimización de consultas</h3>
+            <p class="help">Usamos <code>select_related</code> y agregaciones en lugar de cargar objetos relacionados uno por uno. Esto evita el problema N+1 y reduce la cantidad de consultas SQL necesarias.</p>
+        </section>
+    </div>
+{% endblock %}

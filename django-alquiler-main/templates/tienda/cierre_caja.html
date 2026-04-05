@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load soles %}
+
+{% block title %}Cierre de caja - Alquiler de Películas{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <h2 style="margin-top: 0">Cierre de caja diario</h2>
+
+        <h3>Resumen de ingresos de hoy</h3>
+        <table>
+            <tbody>
+                <tr>
+                    <td><b>Total de ingresos:</b></td>
+                    <td style="text-align: right; font-size: 20px; color: #16a34a">{{ total_ingresos|soles }}</td>
+                </tr>
+                <tr>
+                    <td><b>Cantidad de transacciones:</b></td>
+                    <td style="text-align: right; font-size: 20px">{{ cantidad_transacciones }}</td>
+                </tr>
+            </tbody>
+        </table>
+
+        {% if cierre_existe %}
+            <div class="card" style="background-color: #f3f4f6">
+                <p><b>Este cierre ya fue registrado:</b></p>
+                <p><b>Total:</b> {{ cierre_existe.total_ingresos|soles }}</p>
+                <p><b>Transacciones:</b> {{ cierre_existe.cantidad_transacciones }}</p>
+                <p><b>Registrado:</b> {{ cierre_existe.creado_en }}</p>
+                {% if cierre_existe.bloqueado %}
+                    <p style="color: #dc2626"><b>Estado: Bloqueado</b> (sin nuevos alquileres permitidos)</p>
+                {% endif %}
+            </div>
+        {% else %}
+            <form method="post">
+                {% csrf_token %}
+                <label>
+                    <span>Descripción (opcional)</span>
+                    <textarea name="descripcion" rows="3" placeholder="Notas sobre el cierre del día..."></textarea>
+                </label>
+
+                <div style="margin-top: 20px">
+                    <button type="submit" class="btn" style="background-color: #16a34a">
+                        Confirmar cierre
+                    </button>
+                </div>
+            </form>
+        {% endif %}
+    </div>
+
+    <div style="margin-top: 30px">
+        <a href="{% url 'tienda:dashboard' %}">← Volver al dashboard</a>
+    </div>
+{% endblock %}

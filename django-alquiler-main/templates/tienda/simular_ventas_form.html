@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load soles %}
+
+{% block title %}Simular ventas - Alquiler de Películas{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <h2 style="margin-top: 0">Simular ventas</h2>
+
+        <p>Usa este formulario para simular un alquiler y ver el resumen de precios según la categoría.</p>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <label>
+                <span>Película *</span>
+                {{ form.pelicula }}
+                {% if form.pelicula.errors %}
+                    <span class="help">{{ form.pelicula.errors.0 }}</span>
+                {% endif %}
+            </label>
+
+            <label>
+                <span>Cantidad de días *</span>
+                {{ form.cantidad_dias }}
+                {% if form.cantidad_dias.errors %}
+                    <span class="help">{{ form.cantidad_dias.errors.0 }}</span>
+                {% endif %}
+            </label>
+
+            {% if form.non_field_errors %}
+                <div style="color: #dc2626; margin-bottom: 15px">
+                    {% for error in form.non_field_errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <button type="submit" class="btn">Simular</button>
+        </form>
+
+        {% if resumen %}
+            <div class="card" style="background-color: #f0fdf4; border: 1px solid #86efac">
+                <h3 style="color: #16a34a">Resumen de simulación</h3>
+
+                <table>
+                    <tbody>
+                        <tr>
+                            <td><b>Película:</b></td>
+                            <td>{{ resumen.pelicula_titulo }}</td>
+                        </tr>
+                        <tr>
+                            <td><b>Categoría:</b></td>
+                            <td>{{ resumen.categoria_nombre }}</td>
+                        </tr>
+                        <tr>
+                            <td><b>Precio base por día:</b></td>
+                            <td style="text-align: right">{{ resumen.precio_dia|soles }}</td>
+                        </tr>
+                        <tr>
+                            <td><b>Cantidad de días:</b></td>
+                            <td style="text-align: right">{{ resumen.cantidad_dias }}</td>
+                        </tr>
+                        <tr style="font-size: 18px; background-color: #d1fae5">
+                            <td><b>Total:</b></td>
+                            <td style="text-align: right"><b>{{ resumen.total|soles }}</b></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </div>
+
+    <div style="margin-top: 30px">
+        <a href="{% url 'tienda:alquiler_list' %}">← Volver a alquileres</a>
+    </div>
+{% endblock %}

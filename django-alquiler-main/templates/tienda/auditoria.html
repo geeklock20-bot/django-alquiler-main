@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Auditoría - Alquiler de Películas{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <h2 style="margin-top: 0">Auditoría - Historial de acciones</h2>
+
+        <div style="margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap">
+            <form method="get" style="display: flex; gap: 8px; align-items: center">
+                <label>
+                    <span style="font-weight: normal; margin: 0">Usuario:</span>
+                    <select name="usuario" style="width: auto">
+                        <option value="">-- Todos --</option>
+                        {% for usuario in usuarios_unicos %}
+                            <option value="{{ usuario }}" {% if usuario == filtro_usuario %}selected{% endif %}>{{ usuario }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+
+                <label>
+                    <span style="font-weight: normal; margin: 0">Tipo evento:</span>
+                    <select name="tipo" style="width: auto">
+                        <option value="">-- Todos --</option>
+                        {% for tipo_code, tipo_nombre in tipos_evento %}
+                            <option value="{{ tipo_code }}" {% if tipo_code == filtro_tipo %}selected{% endif %}>{{ tipo_nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+
+                <button type="submit" class="btn" style="align-self: center">Filtrar</button>
+                <a href="{% url 'tienda:auditoria' %}" class="btn secondary" style="align-self: center">Limpiar</a>
+            </form>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Fecha/Hora</th>
+                    <th>Usuario</th>
+                    <th>Tipo de evento</th>
+                    <th>Modelo</th>
+                    <th>ID objeto</th>
+                    <th>Descripción</th>
+                    <th>IP</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for evento in eventos %}
+                    <tr>
+                        <td style="font-size: 12px">{{ evento.datetime|date:"d/m/Y H:i:s" }}</td>
+                        <td>{{ evento.usuario }}</td>
+                        <td>
+                            <span style="background-color: {% if evento.tipo_evento == 'crear' %}#d1fae5{% elif evento.tipo_evento == 'editar' %}#fef3c7{% elif evento.tipo_evento == 'eliminar' %}#fee2e2{% else %}#e0e7ff{% endif %}; padding: 4px 8px; border-radius: 4px; font-size: 12px">
+                                {{ evento.get_tipo_evento_display }}
+                            </span>
+                        </td>
+                        <td>{{ evento.modelo }}</td>
+                        <td>{{ evento.objeto_id|default:"-" }}</td>
+                        <td style="font-size: 12px">{{ evento.descripcion }}</td>
+                        <td style="font-size: 12px">{{ evento.ip_address|default:"-" }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="7" class="help">No hay eventos registrados.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% if is_paginated %}
+            <div style="margin-top: 20px; display: flex; gap: 8px; justify-content: center">
+                {% if page_obj.has_previous %}
+                    <a href="?page=1{% if filtro_usuario %}&usuario={{ filtro_usuario }}{% endif %}{% if filtro_tipo %}&tipo={{ filtro_tipo }}{% endif %}" class="btn secondary">Primera</a>
+                    <a href="?page={{ page_obj.previous_page_number }}{% if filtro_usuario %}&usuario={{ filtro_usuario }}{% endif %}{% if filtro_tipo %}&tipo={{ filtro_tipo }}{% endif %}" class="btn secondary">← Anterior</a>
+                {% endif %}
+
+                <span style="align-self: center; font-size: 13px">
+                    Página {{ page_obj.number }} de {{ paginator.num_pages }}
+                </span>
+
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}{% if filtro_usuario %}&usuario={{ filtro_usuario }}{% endif %}{% if filtro_tipo %}&tipo={{ filtro_tipo }}{% endif %}" class="btn secondary">Siguiente →</a>
+                    <a href="?page={{ paginator.num_pages }}{% if filtro_usuario %}&usuario={{ filtro_usuario }}{% endif %}{% if filtro_tipo %}&tipo={{ filtro_tipo }}{% endif %}" class="btn secondary">Última</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% load soles %}
+
+{% block title %}Dashboard - Alquiler de Películas{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <h2 style="margin-top: 0">Dashboard - KPIs</h2>
+
+        <div class="row">
+            <div class="card">
+                <p style="margin: 0; font-size: 13px">Total películas activas</p>
+                <p style="margin: 0; font-size: 28px; color: #2563eb">{{ total_peliculas }}</p>
+            </div>
+            <div class="card">
+                <p style="margin: 0; font-size: 13px">Total clientes activos</p>
+                <p style="margin: 0; font-size: 28px; color: #2563eb">{{ total_clientes }}</p>
+            </div>
+            <div class="card">
+                <p style="margin: 0; font-size: 13px">Alquileres pendientes</p>
+                <p style="margin: 0; font-size: 28px; color: #f59e0b">{{ alquileres_pendientes }}</p>
+            </div>
+            <div class="card">
+                <p style="margin: 0; font-size: 13px">Alquileres hoy</p>
+                <p style="margin: 0; font-size: 28px; color: #2563eb">{{ alquileres_hoy }}</p>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="card">
+                <p style="margin: 0; font-size: 13px">Ingresos totales</p>
+                <p style="margin: 0; font-size: 28px; color: #16a34a">{{ ingresos_totales|soles }}</p>
+            </div>
+            <div class="card">
+                <p style="margin: 0; font-size: 13px">Ingresos hoy</p>
+                <p style="margin: 0; font-size: 28px; color: #16a34a">{{ ingresos_hoy|soles }}</p>
+            </div>
+        </div>
+
+        <h3>Top 5 películas más alquiladas</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Película</th>
+                    <th>Alquileres</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pelicula in top_5_peliculas %}
+                    <tr>
+                        <td><a href="{% url 'tienda:pelicula_detail' pelicula.pk %}">{{ pelicula.titulo }}</a></td>
+                        <td>{{ pelicula.total_alquileres }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="2" class="help">Sin datos.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <h3>Películas con stock bajo (≤2)</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Película</th>
+                    <th>Stock</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pelicula in peliculas_bajo_stock %}
+                    <tr>
+                        <td><a href="{% url 'tienda:pelicula_detail' pelicula.pk %}">{{ pelicula.titulo }}</a></td>
+                        <td>{{ pelicula.stock }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="2" class="help">Todas las películas tienen stock suficiente.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <h3>Cierre de caja hoy</h3>
+        {% if cierre_hoy %}
+            <div class="card">
+                <p><b>Estado:</b> {% if cierre_hoy.bloqueado %}<span style="color: #dc2626">Bloqueado</span>{% else %}<span style="color: #16a34a">Abierto</span>{% endif %}</p>
+                <p><b>Total:</b> {{ cierre_hoy.total_ingresos|soles }}</p>
+                <p><b>Transacciones:</b> {{ cierre_hoy.cantidad_transacciones }}</p>
+            </div>
+        {% else %}
+            <div class="card">
+                <p class="help">No hay cierre de caja registrado para hoy.</p>
+                <a class="btn" href="{% url 'tienda:cierre_caja' %}">Cerrar caja</a>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

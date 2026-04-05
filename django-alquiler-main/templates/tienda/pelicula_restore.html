@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}Restaurar película - Alquiler de Películas{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <h2 style="margin-top: 0">Restaurar película</h2>
+
+        <p>¿Estás seguro de que deseas restaurar a <b>{{ pelicula.titulo }}</b>?</p>
+
+        <div style="margin-top: 20px">
+            <form method="post" style="display: inline">
+                {% csrf_token %}
+                <button type="submit" class="btn" style="background-color: #16a34a">Restaurar</button>
+            </form>
+
+            <a href="{% url 'tienda:pelicula_list' %}" class="btn" style="background-color: #6b7280">Cancelar</a>
+        </div>
+    </div>
+{% endblock %}
